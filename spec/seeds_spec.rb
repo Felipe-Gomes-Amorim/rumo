@@ -22,6 +22,14 @@ RSpec.describe "db/seeds.rb" do
     expect(team.objectives.map(&:owner).map(&:role)).to contain_exactly("manager", "member")
   end
 
+  it "gives the active objective key results with some progress" do
+    load_seeds
+
+    objective = Objective.find_by!(title: "Lançar a primeira versão do app")
+    expect(objective.key_results.count).to eq(2)
+    expect(objective.progress).to be_between(1, 99)
+  end
+
   it "creates users that can log in with the documented password" do
     load_seeds
 
@@ -31,7 +39,7 @@ RSpec.describe "db/seeds.rb" do
   it "can run twice without duplicating anything" do
     load_seeds
 
-    expect { load_seeds }.not_to change { [ Team.count, User.count, Objective.count ] }
+    expect { load_seeds }.not_to change { [ Team.count, User.count, Objective.count, KeyResult.count ] }
   end
 
   it "refuses to run in production" do

@@ -58,6 +58,15 @@ Os seeds podem rodar várias vezes sem duplicar dados (`bin/rails db:seed`) e se
 - Cada usuário só vê e altera objetivos do próprio time. As buscas partem de `Current.user.team.objectives`, então um objetivo de outro time responde 404.
 - Um período que termina antes de começar é rejeitado no model, com mensagem amigável, e no banco, por uma check constraint.
 
+## Resultados-chave e progresso
+
+- Cada objetivo tem resultados-chave (KRs) com título, valor inicial, valor alvo, valor atual e unidade. Os valores são `decimal`, guardados sem erros de arredondamento.
+- Um KR novo começa com o valor atual igual ao inicial. O formulário não edita o valor atual: só os check-ins mudam esse valor.
+- O progresso de um KR é `(atual − inicial) / (alvo − inicial)`, de 0% a 100% (`KeyResult#progress`). A fórmula funciona para metas que diminuem, como "tempo de carregamento de 4s para 1s".
+- O alvo não pode ser igual ao inicial, porque a conta dividiria por zero. O model valida isso e o banco também garante, com uma check constraint.
+- O progresso do objetivo é a média dos seus KRs (`Objective#progress`).
+- Quem pode editar o objetivo pode criar, editar e remover os KRs dele (`KeyResultPolicy` reaproveita a `ObjectivePolicy`).
+
 ## Autorização
 
 As regras de acesso ficam em policies do [Pundit](https://github.com/varvet/pundit), em `app/policies/`:
@@ -107,4 +116,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 - [x] Passo 4: times e papéis
 - [x] Passo 5: objetivos (CRUD)
 - [x] Passo 6: autorização com Pundit e área de admin
-- [ ] Passos 7 a 9: veja o roteiro
+- [x] Passo 7: resultados-chave e cálculo de progresso
+- [ ] Passos 8 e 9: veja o roteiro

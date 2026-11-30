@@ -167,3 +167,26 @@ body {
 .link-button.danger {
   color: #a61b1b;
 }
+
+.key-results {
+  margin: 2rem 0;
+}
+
+.key-result-list {
+  list-style: none;
+  padding: 0;
+}
+
+.key-result-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+progress {
+  width: 10rem;
+  height: 0.75rem;
+}

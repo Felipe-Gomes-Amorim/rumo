@@ -42,4 +42,18 @@ quarter_end = Date.current.end_of_quarter
   end
 end
 
-puts "Seeds: #{Team.count} time(s), #{User.count} usuário(s), #{Objective.count} objetivo(s)." unless Rails.env.test?
+# Key results for the active objective. current_value is set directly here only to show
+# some progress in the demo; in the app it moves through check-ins.
+launch = team.objectives.find_by!(title: "Lançar a primeira versão do app")
+
+[
+  { title: "Usuários ativos por semana", start_value: 0, target_value: 50, current_value: 20, unit: "usuários" },
+  { title: "Tempo médio de carregamento", start_value: 4, target_value: 1, current_value: 2.5, unit: "segundos" }
+].each do |attributes|
+  launch.key_results.find_or_create_by!(title: attributes[:title]) do |key_result|
+    key_result.assign_attributes(attributes.except(:title))
+  end
+end
+
+puts "Seeds: #{Team.count} time(s), #{User.count} usuário(s), #{Objective.count} objetivo(s), " \
+     "#{KeyResult.count} resultado(s)-chave." unless Rails.env.test?
