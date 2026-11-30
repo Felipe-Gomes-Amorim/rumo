@@ -1,5 +1,7 @@
 class KeyResult < ApplicationRecord
   belongs_to :objective
+  # The history of the key result, newest first; it goes away with the key result.
+  has_many :check_ins, -> { newest_first }, dependent: :destroy
 
   # A new key result starts where it starts: current = start, until check-ins move it.
   before_validation :default_current_value, on: :create

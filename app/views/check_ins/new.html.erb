@@ -1,0 +1,59 @@
+<% content_for :title, "Check-in — Rumo" %>
+
+<h1>Check-in: <%= @key_result.title %></h1>
+<p class="muted">
+  <%= @key_result.objective.title %> ·
+  <%= key_result_values(@key_result) %> · <%= @key_result.progress %>%
+</p>
+
+<%= form_with model: [ @key_result, @check_in ], class: "form" do |form| %>
+  <% if @check_in.errors.any? %>
+    <div class="flash flash-alert">
+      <ul>
+        <% @check_in.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :value, "Novo valor#{" (#{@key_result.unit})" if @key_result.unit.present?}" %>
+      <%= form.number_field :value, step: "any", required: true, autofocus: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :checked_on %>
+      <%= form.date_field :checked_on, required: true, max: Date.current %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :comment %>
+    <%= form.text_area :comment, rows: 3, placeholder: "O que mudou desde o último check-in?" %>
+  </div>
+
+  <%= form.submit "Registrar check-in" %>
+<% end %>
+
+<section>
+  <h2>Histórico</h2>
+
+  <% history = @key_result.check_ins.includes(:user) %>
+  <% if history.any? %>
+    <ul class="check-in-list">
+      <% history.each do |check_in| %>
+        <li>
+          <strong><%= key_result_number(check_in.value) %> <%= @key_result.unit %></strong>
+          <span class="muted">em <%= l(check_in.checked_on) %> por <%= check_in.user.name %></span>
+          <%= simple_format(check_in.comment) if check_in.comment.present? %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Nenhum check-in ainda.</p>
+  <% end %>
+</section>
+
+<p><%= link_to "Voltar", objective_path(@key_result.objective) %></p>

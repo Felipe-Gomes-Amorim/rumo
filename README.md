@@ -67,6 +67,15 @@ Os seeds podem rodar várias vezes sem duplicar dados (`bin/rails db:seed`) e se
 - O progresso do objetivo é a média dos seus KRs (`Objective#progress`).
 - Quem pode editar o objetivo pode criar, editar e remover os KRs dele (`KeyResultPolicy` reaproveita a `ObjectivePolicy`).
 
+## Check-ins
+
+- Um check-in registra um novo valor para um KR, com comentário, data e autor (o usuário logado).
+- O check-in é gravado e o valor atual do KR é atualizado na mesma transação: um callback `after_create` roda dentro do `save`. Se a atualização do KR falhar, o check-in também é desfeito.
+- O valor atual do KR é o do check-in mais recente pela **data**. Um check-in lançado com atraso, com data antiga, entra no histórico sem sobrescrever um valor mais novo. A data não pode estar no futuro.
+- Check-ins não podem ser editados nem apagados, porque são o histórico. Para corrigir um valor, faça um novo check-in.
+- Quem pode: admin e gestor em qualquer KR do time; membro só nos KRs dos próprios objetivos (`CheckInPolicy`).
+- Rotas: `/key_results/:id/check_ins/new`, com um nível de aninhamento só, como recomenda o guia de rotas do Rails.
+
 ## Autorização
 
 As regras de acesso ficam em policies do [Pundit](https://github.com/varvet/pundit), em `app/policies/`:
@@ -77,6 +86,7 @@ As regras de acesso ficam em policies do [Pundit](https://github.com/varvet/pund
 | Criar objetivo (precisa ter um time) | sim   | sim     | sim                     |
 | Editar objetivo do time              | sim   | sim     | só os seus              |
 | Apagar objetivo                      | sim   | sim     | não                     |
+| Fazer check-in em KR                 | sim   | sim     | só nos seus objetivos   |
 | Gerenciar times e usuários (`/admin`)| sim   | não     | não                     |
 
 - A `ApplicationPolicy` nega tudo por padrão, e cada policy libera o que a tabela permite.
@@ -117,4 +127,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 - [x] Passo 5: objetivos (CRUD)
 - [x] Passo 6: autorização com Pundit e área de admin
 - [x] Passo 7: resultados-chave e cálculo de progresso
-- [ ] Passos 8 e 9: veja o roteiro
+- [x] Passo 8: check-ins
+- [ ] Passo 9: README final
