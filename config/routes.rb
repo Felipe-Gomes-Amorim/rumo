@@ -8,6 +8,12 @@ Rails.application.routes.draw do
     resources :key_results, except: %i[ index show ]
   end
 
+  # /key_results/2/check_ins/new instead of nesting three levels deep (the Rails routing
+  # guide recommends at most one level); the key result already knows its objective.
+  resources :key_results, only: [] do
+    resources :check_ins, only: %i[ new create ]
+  end
+
   # /admin/teams and /admin/users, handled by Admin::TeamsController and Admin::UsersController.
   namespace :admin do
     resources :teams, except: :show

@@ -15,6 +15,9 @@ pt-BR:
       key_result:
         one: Resultado-chave
         other: Resultados-chave
+      check_in:
+        one: Check-in
+        other: Check-ins
     errors:
       models:
         objective:
@@ -25,6 +28,10 @@ pt-BR:
           attributes:
             target_value:
               same_as_start: deve ser diferente do valor inicial
+        check_in:
+          attributes:
+            checked_on:
+              in_future: não pode estar no futuro
     attributes:
       user:
         name: Nome
@@ -55,6 +62,11 @@ pt-BR:
         target_value: Valor alvo
         current_value: Valor atual
         unit: Unidade
+      check_in:
+        value: Valor
+        comment: Comentário
+        checked_on: Data
+        user: Autor
       objective/status:
         draft: Rascunho
         active: Ativo

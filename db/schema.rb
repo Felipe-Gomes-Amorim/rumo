@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_203814) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_205521) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "check_ins", force: :cascade do |t|
+    t.bigint "key_result_id", null: false
+    t.bigint "user_id", null: false
+    t.decimal "value", precision: 12, scale: 2, null: false
+    t.text "comment"
+    t.date "checked_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key_result_id", "checked_on"], name: "index_check_ins_on_key_result_id_and_checked_on"
+    t.index ["user_id"], name: "index_check_ins_on_user_id"
+  end
 
   create_table "key_results", force: :cascade do |t|
     t.bigint "objective_id", null: false
@@ -70,6 +82,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_203814) do
     t.index ["team_id"], name: "index_users_on_team_id"
   end
 
+  add_foreign_key "check_ins", "key_results"
+  add_foreign_key "check_ins", "users"
   add_foreign_key "key_results", "objectives"
   add_foreign_key "objectives", "teams"
   add_foreign_key "objectives", "users", column: "owner_id"

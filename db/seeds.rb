@@ -42,18 +42,28 @@ quarter_end = Date.current.end_of_quarter
   end
 end
 
-# Key results for the active objective. current_value is set directly here only to show
-# some progress in the demo; in the app it moves through check-ins.
+# Key results for the active objective, moved by check-ins from the manager (the same
+# path the app uses: each check-in updates the key result's current value).
 launch = team.objectives.find_by!(title: "Lançar a primeira versão do app")
+manager = User.find_by!(email_address: "gestor@example.com")
 
 [
-  { title: "Usuários ativos por semana", start_value: 0, target_value: 50, current_value: 20, unit: "usuários" },
-  { title: "Tempo médio de carregamento", start_value: 4, target_value: 1, current_value: 2.5, unit: "segundos" }
+  { title: "Usuários ativos por semana", start_value: 0, target_value: 50, unit: "usuários",
+    check_ins: [ [ 14, 8, "Primeiros usuários do time interno" ], [ 7, 20, "Abrimos para mais dois times" ] ] },
+  { title: "Tempo médio de carregamento", start_value: 4, target_value: 1, unit: "segundos",
+    check_ins: [ [ 14, 3.2, "Cache nas consultas principais" ], [ 7, 2.5, "Imagens otimizadas" ] ] }
 ].each do |attributes|
-  launch.key_results.find_or_create_by!(title: attributes[:title]) do |key_result|
-    key_result.assign_attributes(attributes.except(:title))
+  key_result = launch.key_results.find_or_create_by!(title: attributes[:title]) do |new_key_result|
+    new_key_result.assign_attributes(attributes.slice(:start_value, :target_value, :unit))
+  end
+
+  # Only on the first run, so running the seeds again adds no duplicate check-ins.
+  next if key_result.check_ins.exists?
+
+  attributes[:check_ins].each do |days_ago, value, comment|
+    key_result.check_ins.create!(user: manager, value: value, comment: comment, checked_on: Date.current - days_ago)
   end
 end
 
 puts "Seeds: #{Team.count} time(s), #{User.count} usuário(s), #{Objective.count} objetivo(s), " \
-     "#{KeyResult.count} resultado(s)-chave." unless Rails.env.test?
+     "#{KeyResult.count} resultado(s)-chave, #{CheckIn.count} check-in(s)." unless Rails.env.test?

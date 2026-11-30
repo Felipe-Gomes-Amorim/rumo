@@ -190,3 +190,22 @@ progress {
   width: 10rem;
   height: 0.75rem;
 }
+
+.last-check-in {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.check-in-list {
+  list-style: none;
+  padding: 0;
+}
+
+.check-in-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.check-in-list p {
+  margin: 0.25rem 0 0;
+}

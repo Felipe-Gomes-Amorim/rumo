@@ -30,6 +30,15 @@ RSpec.describe "db/seeds.rb" do
     expect(objective.progress).to be_between(1, 99)
   end
 
+  it "moves key results through check-ins, not by setting values directly" do
+    load_seeds
+
+    KeyResult.find_each do |key_result|
+      expect(key_result.check_ins).to be_present
+      expect(key_result.current_value).to eq(key_result.check_ins.first.value)
+    end
+  end
+
   it "creates users that can log in with the documented password" do
     load_seeds
 
@@ -39,7 +48,7 @@ RSpec.describe "db/seeds.rb" do
   it "can run twice without duplicating anything" do
     load_seeds
 
-    expect { load_seeds }.not_to change { [ Team.count, User.count, Objective.count, KeyResult.count ] }
+    expect { load_seeds }.not_to change { [ Team.count, User.count, Objective.count, KeyResult.count, CheckIn.count ] }
   end
 
   it "refuses to run in production" do

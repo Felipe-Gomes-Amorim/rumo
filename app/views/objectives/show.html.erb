@@ -27,6 +27,16 @@
           <strong><%= key_result.title %></strong>
           <span class="muted"><%= key_result_values(key_result) %> · <%= key_result.progress %>%</span>
           <progress value="<%= key_result.progress %>" max="100"></progress>
+          <% if policy(CheckIn.new(key_result: key_result)).new? %>
+            <%= link_to "Fazer check-in", new_key_result_check_in_path(key_result) %>
+          <% end %>
+          <%# One small LIMIT 1 query per key result; an objective has only a handful. %>
+          <% if (last_check_in = key_result.check_ins.first) %>
+            <p class="last-check-in muted">
+              Último check-in: <%= key_result_number(last_check_in.value) %> em <%= l(last_check_in.checked_on) %>
+              por <%= last_check_in.user.name %><%= " — #{last_check_in.comment}" if last_check_in.comment.present? %>
+            </p>
+          <% end %>
           <% if policy(key_result).edit? %>
             <span class="actions">
               <%= link_to "Editar", edit_objective_key_result_path(@objective, key_result) %>
