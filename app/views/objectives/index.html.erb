@@ -1,0 +1,36 @@
+<% content_for :title, "Objetivos — Rumo" %>
+
+<h1>Objetivos</h1>
+
+<% if Current.user.team.nil? %>
+  <p>Você ainda não faz parte de um time. Peça a um administrador para incluir você em um.</p>
+<% else %>
+  <p class="muted">Time <%= Current.user.team.name %></p>
+
+  <p><%= link_to "Novo objetivo", new_objective_path, class: "button" %></p>
+
+  <% if @objectives.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Status</th>
+          <th>Responsável</th>
+          <th>Período</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @objectives.each do |objective| %>
+          <tr>
+            <td><%= link_to objective.title, objective %></td>
+            <td><span class="badge badge-<%= objective.status %>"><%= objective.human_status %></span></td>
+            <td><%= objective.owner.name %></td>
+            <td><%= objective_period(objective) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>Nenhum objetivo ainda. Que tal criar o primeiro?</p>
+  <% end %>
+<% end %>

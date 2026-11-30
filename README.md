@@ -51,6 +51,14 @@ Os seeds podem rodar várias vezes sem duplicar dados (`bin/rails db:seed`) e se
 - O time é opcional: quem acabou de se cadastrar fica sem time até um admin definir um.
 - Não é possível apagar um time que ainda tem usuários.
 
+## Objetivos
+
+- Um objetivo tem título, descrição, período (início e fim), status (`draft`, `active`, `done`), responsável (`owner`) e time.
+- O responsável e o time vêm do usuário logado, nunca do formulário.
+- Cada usuário só vê e altera objetivos do próprio time. As buscas partem de `Current.user.team.objectives`, então um objetivo de outro time responde 404.
+- Um período que termina antes de começar é rejeitado no model, com mensagem amigável, e no banco, por uma check constraint.
+- As regras por papel (quem pode editar ou apagar) entram no Passo 6, com Pundit.
+
 ## Autenticação
 
 Usa o gerador nativo do Rails 8 (`bin/rails generate authentication`), sem Devise:
@@ -80,4 +88,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 - [x] Passo 2: CI com RSpec
 - [x] Passo 3: login, cadastro e logout
 - [x] Passo 4: times e papéis
-- [ ] Passos 5 a 9: veja o roteiro
+- [x] Passo 5: objetivos (CRUD)
+- [ ] Passos 6 a 9: veja o roteiro

@@ -1,0 +1,40 @@
+<%= form_with model: objective, class: "form" do |form| %>
+  <% if objective.errors.any? %>
+    <div class="flash flash-alert">
+      <ul>
+        <% objective.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true, autofocus: true %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4 %>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :starts_on %>
+      <%= form.date_field :starts_on, required: true %>
+    </div>
+
+    <div class="field">
+      <%= form.label :ends_on %>
+      <%= form.date_field :ends_on, required: true %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :status %>
+    <%= form.select :status, objective_status_options %>
+  </div>
+
+  <%= form.submit "Salvar" %>
+<% end %>
