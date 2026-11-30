@@ -1,0 +1,28 @@
+<% content_for :title, "Times — Rumo" %>
+
+<h1>Times</h1>
+
+<p><%= link_to "Novo time", new_admin_team_path, class: "button" %></p>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Usuários</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @teams.each do |team| %>
+      <tr>
+        <td><%= team.name %></td>
+        <td><%= team.users.size %></td>
+        <td class="actions">
+          <%= link_to "Editar", edit_admin_team_path(team) %>
+          <%= button_to "Apagar", admin_team_path(team), method: :delete, class: "link-button danger",
+                        form: { data: { turbo_confirm: "Apagar o time #{team.name}?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

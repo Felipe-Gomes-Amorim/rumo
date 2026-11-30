@@ -1,0 +1,33 @@
+<% content_for :title, "Editar usuário — Rumo" %>
+
+<h1><%= @user.name %></h1>
+<p class="muted"><%= @user.email_address %></p>
+
+<%= form_with model: [ :admin, @user ], class: "form" do |form| %>
+  <% if @user.errors.any? %>
+    <div class="flash flash-alert">
+      <ul>
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%# Only show fields the policy allows: an admin cannot change their own role. %>
+  <% if policy(@user).permitted_attributes.include?(:role) %>
+    <div class="field">
+      <%= form.label :role %>
+      <%= form.select :role, user_role_options %>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :team_id, "Time" %>
+    <%= form.collection_select :team_id, Team.order(:name), :id, :name, include_blank: "Sem time" %>
+  </div>
+
+  <%= form.submit "Salvar" %>
+<% end %>
+
+<p><%= link_to "Voltar", admin_users_path %></p>

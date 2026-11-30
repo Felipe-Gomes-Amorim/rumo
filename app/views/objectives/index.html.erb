@@ -7,7 +7,9 @@
 <% else %>
   <p class="muted">Time <%= Current.user.team.name %></p>
 
-  <p><%= link_to "Novo objetivo", new_objective_path, class: "button" %></p>
+  <% if policy(Objective.new(team: Current.user.team)).new? %>
+    <p><%= link_to "Novo objetivo", new_objective_path, class: "button" %></p>
+  <% end %>
 
   <% if @objectives.any? %>
     <table class="table">
