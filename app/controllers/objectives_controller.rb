@@ -7,7 +7,7 @@ class ObjectivesController < ApplicationController
   after_action :verify_policy_scoped, only: :index
 
   def index
-    @objectives = policy_scope(Objective).includes(:owner).order(:ends_on, :title)
+    @objectives = policy_scope(Objective).includes(:owner, :key_results).order(:ends_on, :title)
   end
 
   def show

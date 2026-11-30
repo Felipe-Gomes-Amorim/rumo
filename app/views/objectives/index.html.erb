@@ -19,6 +19,7 @@
           <th>Status</th>
           <th>Responsável</th>
           <th>Período</th>
+          <th>Progresso</th>
         </tr>
       </thead>
       <tbody>
@@ -28,6 +29,7 @@
             <td><span class="badge badge-<%= objective.status %>"><%= objective.human_status %></span></td>
             <td><%= objective.owner.name %></td>
             <td><%= objective_period(objective) %></td>
+            <td><%= objective.progress %>%</td>
           </tr>
         <% end %>
       </tbody>

@@ -12,12 +12,19 @@ pt-BR:
       objective:
         one: Objetivo
         other: Objetivos
+      key_result:
+        one: Resultado-chave
+        other: Resultados-chave
     errors:
       models:
         objective:
           attributes:
             ends_on:
               before_start: deve ser igual ou posterior à data de início
+        key_result:
+          attributes:
+            target_value:
+              same_as_start: deve ser diferente do valor inicial
     attributes:
       user:
         name: Nome
@@ -42,6 +49,12 @@ pt-BR:
         status: Status
         owner: Responsável
         team: Time
+      key_result:
+        title: Título
+        start_value: Valor inicial
+        target_value: Valor alvo
+        current_value: Valor atual
+        unit: Unidade
       objective/status:
         draft: Rascunho
         active: Ativo

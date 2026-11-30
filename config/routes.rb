@@ -2,7 +2,11 @@ Rails.application.routes.draw do
   resource :session
   resource :registration, only: %i[new create]
   resources :passwords, param: :token
-  resources :objectives
+  # Key results live inside an objective: /objectives/1/key_results/new.
+  # They are listed on the objective page, so there is no index or show of their own.
+  resources :objectives do
+    resources :key_results, except: %i[ index show ]
+  end
 
   # /admin/teams and /admin/users, handled by Admin::TeamsController and Admin::UsersController.
   namespace :admin do

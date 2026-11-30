@@ -12,6 +12,41 @@
 <%# simple_format turns line breaks into paragraphs and escapes the text, so it is safe for user input. %>
 <%= simple_format(@objective.description) if @objective.description.present? %>
 
+<section class="key-results">
+  <h2>Resultados-chave</h2>
+
+  <p>
+    Progresso do objetivo: <%= @objective.progress %>%
+    <progress value="<%= @objective.progress %>" max="100"></progress>
+  </p>
+
+  <% if @objective.key_results.any? %>
+    <ul class="key-result-list">
+      <% @objective.key_results.each do |key_result| %>
+        <li>
+          <strong><%= key_result.title %></strong>
+          <span class="muted"><%= key_result_values(key_result) %> · <%= key_result.progress %>%</span>
+          <progress value="<%= key_result.progress %>" max="100"></progress>
+          <% if policy(key_result).edit? %>
+            <span class="actions">
+              <%= link_to "Editar", edit_objective_key_result_path(@objective, key_result) %>
+              <%= button_to "Remover", objective_key_result_path(@objective, key_result), method: :delete,
+                            class: "link-button danger",
+                            form: { data: { turbo_confirm: "Remover este resultado-chave?" } } %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Nenhum resultado-chave ainda.</p>
+  <% end %>
+
+  <% if policy(KeyResult.new(objective: @objective)).new? %>
+    <p><%= link_to "Novo resultado-chave", new_objective_key_result_path(@objective), class: "button" %></p>
+  <% end %>
+</section>
+
 <p class="actions">
   <%# Hiding links is just UX; the real check is authorize in the controller. %>
   <% if policy(@objective).edit? %>
