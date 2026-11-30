@@ -94,3 +94,8 @@ body {
   font: inherit;
   cursor: pointer;
 }
+
+.muted {
+  color: #7b8794;
+  font-size: 0.9em;
+}

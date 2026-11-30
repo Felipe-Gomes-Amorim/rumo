@@ -29,6 +29,7 @@
       <nav>
         <% if authenticated? %>
           <span>Olá, <%= Current.user.name %></span>
+          <span class="muted"><%= Current.user.human_role %> · <%= Current.user.team&.name || "sem time" %></span>
           <%= button_to "Sair", session_path, method: :delete, class: "link-button" %>
         <% else %>
           <%= link_to "Entrar", new_session_path %>

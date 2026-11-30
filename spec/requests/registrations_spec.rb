@@ -38,5 +38,16 @@ RSpec.describe "Registrations", type: :request do
 
       expect(User.last.id).not_to eq(999)
     end
+
+    it "always creates a member without a team, even if the form says otherwise" do
+      team = create(:team)
+      params = valid_params.deep_merge(user: { role: "admin", team_id: team.id })
+
+      post registration_path, params: params
+
+      user = User.find_by!(email_address: "ana@example.com")
+      expect(user).to be_member
+      expect(user.team).to be_nil
+    end
   end
 end

@@ -22,5 +22,21 @@ RSpec.describe "Pages", type: :request do
 
       expect(response.body).to include("Olá, Ana Souza", "Sair")
     end
+
+    it "shows the user's role and team" do
+      sign_in(create(:user, :manager, team: create(:team, name: "Produto")))
+
+      get root_path
+
+      expect(response.body).to include("Gestor · Produto")
+    end
+
+    it "says when the user has no team yet" do
+      sign_in(create(:user))
+
+      get root_path
+
+      expect(response.body).to include("Membro · sem time")
+    end
   end
 end

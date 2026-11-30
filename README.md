@@ -32,6 +32,25 @@ Em desenvolvimento e teste, o app conecta em `localhost` com o usuário `postgre
 | `DATABASE_USERNAME` | `postgres`  |
 | `DATABASE_PASSWORD` | (vazio)     |
 
+### Contas de demonstração
+
+Quando cria o banco pela primeira vez, o `bin/rails db:prepare` também roda os seeds (`db/seeds.rb`), que criam o time **Produto** com estas contas. Num banco que já existe, rode `bin/rails db:seed`. Todas usam a senha `password123`:
+
+| Papel         | E-mail               |
+|---------------|----------------------|
+| Administrador | `admin@example.com`  |
+| Gestor        | `gestor@example.com` |
+| Membro        | `marina@example.com` |
+| Membro        | `mateus@example.com` |
+
+Os seeds podem rodar várias vezes sem duplicar dados (`bin/rails db:seed`) e se recusam a rodar em produção.
+
+## Times e papéis
+
+- Cada usuário tem um papel (`role`): `admin`, `manager` ou `member`. O papel fica gravado como texto no banco, e quem se cadastra começa como `member`.
+- O time é opcional: quem acabou de se cadastrar fica sem time até um admin definir um.
+- Não é possível apagar um time que ainda tem usuários.
+
 ## Autenticação
 
 Usa o gerador nativo do Rails 8 (`bin/rails generate authentication`), sem Devise:
@@ -60,4 +79,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 - [x] Passo 1: esqueleto e página inicial
 - [x] Passo 2: CI com RSpec
 - [x] Passo 3: login, cadastro e logout
-- [ ] Passos 4 a 9: veja o roteiro
+- [x] Passo 4: times e papéis
+- [ ] Passos 5 a 9: veja o roteiro
