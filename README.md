@@ -57,7 +57,24 @@ Os seeds podem rodar várias vezes sem duplicar dados (`bin/rails db:seed`) e se
 - O responsável e o time vêm do usuário logado, nunca do formulário.
 - Cada usuário só vê e altera objetivos do próprio time. As buscas partem de `Current.user.team.objectives`, então um objetivo de outro time responde 404.
 - Um período que termina antes de começar é rejeitado no model, com mensagem amigável, e no banco, por uma check constraint.
-- As regras por papel (quem pode editar ou apagar) entram no Passo 6, com Pundit.
+
+## Autorização
+
+As regras de acesso ficam em policies do [Pundit](https://github.com/varvet/pundit), em `app/policies/`:
+
+| Ação                                 | admin | manager | member                  |
+|--------------------------------------|:-----:|:-------:|:-----------------------:|
+| Ver objetivos do próprio time        | sim   | sim     | sim                     |
+| Criar objetivo (precisa ter um time) | sim   | sim     | sim                     |
+| Editar objetivo do time              | sim   | sim     | só os seus              |
+| Apagar objetivo                      | sim   | sim     | não                     |
+| Gerenciar times e usuários (`/admin`)| sim   | não     | não                     |
+
+- A `ApplicationPolicy` nega tudo por padrão, e cada policy libera o que a tabela permite.
+- O que cada papel vê vem do `ObjectivePolicy::Scope`: só objetivos do próprio time. Por isso um objetivo de outro time responde 404.
+- Uma ação negada redireciona com a mensagem "Você não tem permissão para fazer isso.".
+- `verify_authorized` e `verify_policy_scoped` fazem o teste falhar se alguma action esquecer de checar permissão.
+- Um admin não consegue mudar o próprio papel, para não perder o acesso sem querer.
 
 ## Autenticação
 
@@ -89,4 +106,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 - [x] Passo 3: login, cadastro e logout
 - [x] Passo 4: times e papéis
 - [x] Passo 5: objetivos (CRUD)
-- [ ] Passos 6 a 9: veja o roteiro
+- [x] Passo 6: autorização com Pundit e área de admin
+- [ ] Passos 7 a 9: veja o roteiro

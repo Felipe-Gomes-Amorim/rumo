@@ -1,9 +1,13 @@
 class ObjectivesController < ApplicationController
-  before_action :require_team, except: :index
   before_action :set_objective, only: %i[ show edit update destroy ]
 
+  # Safety net: raises in development and tests if an action forgets to call
+  # authorize (or policy_scope on index), so a missing check is never silent.
+  after_action :verify_authorized, except: :index
+  after_action :verify_policy_scoped, only: :index
+
   def index
-    @objectives = current_team ? current_team.objectives.includes(:owner).order(:ends_on, :title) : Objective.none
+    @objectives = policy_scope(Objective).includes(:owner).order(:ends_on, :title)
   end
 
   def show
@@ -11,12 +15,13 @@ class ObjectivesController < ApplicationController
 
   def new
     # Date.current respects the app time zone (Brasília); Date.today would use the server's.
-    @objective = current_team.objectives.build(starts_on: Date.current, ends_on: Date.current.end_of_quarter)
+    @objective = build_objective(starts_on: Date.current, ends_on: Date.current.end_of_quarter)
+    authorize @objective
   end
 
   def create
-    @objective = current_team.objectives.build(objective_params)
-    @objective.owner = Current.user
+    @objective = build_objective(objective_params)
+    authorize @objective
 
     if @objective.save
       redirect_to @objective, notice: "Objetivo criado."
@@ -42,22 +47,21 @@ class ObjectivesController < ApplicationController
   end
 
   private
-    def current_team
-      Current.user.team
-    end
-
-    def require_team
-      return if current_team
-
-      redirect_to objectives_path, alert: "Você precisa fazer parte de um time para usar os objetivos."
-    end
-
-    # Looking up through the team means an objective of another team is simply "not found" (404).
+    # Looking up through the policy scope (the user's team) means an objective of another
+    # team is simply "not found" (404). authorize then applies the role rules (403 → redirect).
     def set_objective
-      @objective = current_team.objectives.find(params[:id])
+      @objective = policy_scope(Objective).find(params[:id])
+      authorize @objective
     end
 
     # owner and team are never taken from the form: they come from the logged-in user.
+    def build_objective(attributes)
+      Objective.new(attributes).tap do |objective|
+        objective.team = Current.user.team
+        objective.owner = Current.user
+      end
+    end
+
     def objective_params
       params.expect(objective: [ :title, :description, :starts_on, :ends_on, :status ])
     end

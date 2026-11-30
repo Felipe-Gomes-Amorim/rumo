@@ -100,15 +100,36 @@ RSpec.describe "Objectives", type: :request do
       end
     end
 
+
     describe "PATCH /objectives/:id" do
-      it "updates an objective of the user's team" do
-        objective = create(:objective, team: team)
+      it "lets a member update their own objective" do
+        objective = create(:objective, team: team, owner: user)
 
         patch objective_path(objective), params: { objective: { title: "Novo título", status: "done" } }
 
         expect(objective.reload.title).to eq("Novo título")
         expect(objective).to be_done
         expect(response).to redirect_to(objective_path(objective))
+      end
+
+      it "does not let a member update a teammate's objective" do
+        objective = create(:objective, title: "Do colega", team: team)
+
+        patch objective_path(objective), params: { objective: { title: "Alterado" } }
+
+        expect(objective.reload.title).to eq("Do colega")
+        expect(response).to redirect_to(root_path)
+        expect(flash[:alert]).to eq("Você não tem permissão para fazer isso.")
+      end
+
+      it "lets a manager update any objective of the team" do
+        manager = create(:user, :manager, team: team)
+        objective = create(:objective, team: team)
+        sign_in(manager)
+
+        patch objective_path(objective), params: { objective: { title: "Ajustado pelo gestor" } }
+
+        expect(objective.reload.title).to eq("Ajustado pelo gestor")
       end
 
       it "answers 404 for an objective of another team" do
@@ -120,7 +141,15 @@ RSpec.describe "Objectives", type: :request do
     end
 
     describe "DELETE /objectives/:id" do
-      it "deletes an objective of the user's team" do
+      it "does not let a member delete, not even their own objective" do
+        objective = create(:objective, team: team, owner: user)
+
+        expect { delete objective_path(objective) }.not_to change(Objective, :count)
+        expect(flash[:alert]).to eq("Você não tem permissão para fazer isso.")
+      end
+
+      it "lets a manager delete an objective of the team" do
+        sign_in(create(:user, :manager, team: team))
         objective = create(:objective, team: team)
 
         expect { delete objective_path(objective) }.to change(Objective, :count).by(-1)
@@ -128,10 +157,37 @@ RSpec.describe "Objectives", type: :request do
       end
 
       it "answers 404 for an objective of another team" do
+        sign_in(create(:user, :admin, team: team))
         other_team_objective
 
         expect { delete objective_path(other_team_objective) }.not_to change(Objective, :count)
         expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    describe "action links" do
+      it "shows edit but not delete to a member on their own objective" do
+        objective = create(:objective, team: team, owner: user)
+
+        get objective_path(objective)
+
+        expect(response.body).to include("Editar")
+        expect(response.body).not_to include("Apagar")
+      end
+
+      it "shows neither edit nor delete to a member on a teammate's objective" do
+        get objective_path(create(:objective, team: team))
+
+        expect(response.body).not_to include("Editar")
+        expect(response.body).not_to include("Apagar")
+      end
+
+      it "shows both to a manager" do
+        sign_in(create(:user, :manager, team: team))
+
+        get objective_path(create(:objective, team: team))
+
+        expect(response.body).to include("Editar", "Apagar")
       end
     end
   end
@@ -144,11 +200,12 @@ RSpec.describe "Objectives", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Você ainda não faz parte de um time")
+      expect(response.body).not_to include("Novo objetivo")
     end
 
     it "does not allow creating objectives" do
       expect { post objectives_path, params: valid_params }.not_to change(Objective, :count)
-      expect(response).to redirect_to(objectives_path)
+      expect(flash[:alert]).to eq("Você não tem permissão para fazer isso.")
     end
   end
 end

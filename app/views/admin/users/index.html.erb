@@ -1,0 +1,26 @@
+<% content_for :title, "Usuários — Rumo" %>
+
+<h1>Usuários</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>E-mail</th>
+      <th>Papel</th>
+      <th>Time</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.name %></td>
+        <td><%= user.email_address %></td>
+        <td><%= user.human_role %></td>
+        <td><%= user.team&.name || "sem time" %></td>
+        <td><%= link_to "Editar", edit_admin_user_path(user) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

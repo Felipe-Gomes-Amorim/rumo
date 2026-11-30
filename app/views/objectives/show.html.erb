@@ -13,8 +13,13 @@
 <%= simple_format(@objective.description) if @objective.description.present? %>
 
 <p class="actions">
-  <%= link_to "Editar", edit_objective_path(@objective) %>
-  <%= button_to "Apagar", objective_path(@objective), method: :delete, class: "link-button danger",
-                form: { data: { turbo_confirm: "Apagar este objetivo?" } } %>
+  <%# Hiding links is just UX; the real check is authorize in the controller. %>
+  <% if policy(@objective).edit? %>
+    <%= link_to "Editar", edit_objective_path(@objective) %>
+  <% end %>
+  <% if policy(@objective).destroy? %>
+    <%= button_to "Apagar", objective_path(@objective), method: :delete, class: "link-button danger",
+                  form: { data: { turbo_confirm: "Apagar este objetivo?" } } %>
+  <% end %>
   <%= link_to "Voltar", objectives_path %>
 </p>

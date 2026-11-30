@@ -20,6 +20,9 @@ gem "jbuilder"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 
+# Authorization with plain Ruby policy classes [https://github.com/varvet/pundit]
+gem "pundit", "~> 2.5"
+
 # Standard Rails translations (validation messages, dates) [https://github.com/svenfuchs/rails-i18n]
 gem "rails-i18n", "~> 8.1"
 

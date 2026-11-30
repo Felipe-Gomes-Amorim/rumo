@@ -29,6 +29,10 @@
       <nav>
         <% if authenticated? %>
           <%= link_to "Objetivos", objectives_path %>
+          <% if policy(Team).index? %>
+            <%= link_to "Times", admin_teams_path %>
+            <%= link_to "Usuários", admin_users_path %>
+          <% end %>
           <span>Olá, <%= Current.user.name %></span>
           <span class="muted"><%= Current.user.human_role %> · <%= Current.user.team&.name || "sem time" %></span>
           <%= button_to "Sair", session_path, method: :delete, class: "link-button" %>
