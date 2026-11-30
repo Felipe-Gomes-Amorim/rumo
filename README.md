@@ -32,8 +32,19 @@ Em desenvolvimento e teste, o app conecta em `localhost` com o usuário `postgre
 | `DATABASE_USERNAME` | `postgres`  |
 | `DATABASE_PASSWORD` | (vazio)     |
 
+## Como testar
+
+Os testes usam [RSpec](https://rspec.info/) e [FactoryBot](https://github.com/thoughtbot/factory_bot_rails):
+
+```sh
+bin/rails db:test:prepare
+bundle exec rspec
+```
+
+O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de RuboCop, Brakeman e auditorias de dependências.
+
 ## Status
 
 - [x] Passo 1: esqueleto e página inicial
-- [ ] Passo 2: CI com RSpec
+- [x] Passo 2: CI com RSpec
 - [ ] Passos 3 a 9: veja o roteiro
