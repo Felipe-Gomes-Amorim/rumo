@@ -1,0 +1,35 @@
+require "rails_helper"
+
+RSpec.describe "db/seeds.rb" do
+  def load_seeds
+    Rails.application.load_seed
+  end
+
+  it "creates one team with an admin, a manager and two members" do
+    load_seeds
+
+    team = Team.find_by!(name: "Produto")
+    expect(team.users.admin.count).to eq(1)
+    expect(team.users.manager.count).to eq(1)
+    expect(team.users.member.count).to eq(2)
+  end
+
+  it "creates users that can log in with the documented password" do
+    load_seeds
+
+    expect(User.authenticate_by(email_address: "admin@example.com", password: "password123")).to be_present
+  end
+
+  it "can run twice without duplicating anything" do
+    load_seeds
+
+    expect { load_seeds }.not_to change { [ Team.count, User.count ] }
+  end
+
+  it "refuses to run in production" do
+    allow(Rails.env).to receive(:production?).and_return(true)
+
+    expect { load_seeds }.to raise_error(/production/)
+    expect(User.count).to eq(0)
+  end
+end

@@ -39,4 +39,44 @@ RSpec.describe User, type: :model do
     expect(user).not_to be_valid
     expect(user.errors[:password]).to be_present
   end
+
+  describe "role" do
+    it "defaults to member" do
+      expect(User.new.role).to eq("member")
+    end
+
+    it "accepts admin, manager and member" do
+      expect(User.roles.keys).to eq(%w[admin manager member])
+    end
+
+    it "offers a predicate for each role" do
+      expect(build(:user, :manager)).to be_manager
+      expect(build(:user, :manager)).not_to be_admin
+    end
+
+    it "has a translated name for display" do
+      expect(build(:user, :admin).human_role).to eq("Administrador")
+      expect(build(:user, :manager).human_role).to eq("Gestor")
+      expect(build(:user, :member).human_role).to eq("Membro")
+    end
+
+    it "is invalid with an unknown role instead of raising" do
+      user = build(:user, role: "owner")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:role]).to be_present
+    end
+  end
+
+  describe "team" do
+    it "is optional" do
+      expect(build(:user, team: nil)).to be_valid
+    end
+
+    it "belongs to a team when assigned" do
+      team = create(:team)
+
+      expect(create(:user, team: team).team).to eq(team)
+    end
+  end
 end

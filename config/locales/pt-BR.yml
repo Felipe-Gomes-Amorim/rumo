@@ -6,9 +6,22 @@ pt-BR:
       user:
         one: Usuário
         other: Usuários
+      team:
+        one: Time
+        other: Times
     attributes:
       user:
         name: Nome
         email_address: E-mail
         password: Senha
         password_confirmation: Confirmação da senha
+        role: Papel
+        team: Time
+      # Values of the role enum, read by User.human_attribute_name("role.admin").
+      user/role:
+        admin: Administrador
+        manager: Gestor
+        member: Membro
+      team:
+        name: Nome
+        users: Usuários
