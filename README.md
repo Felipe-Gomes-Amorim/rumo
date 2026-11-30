@@ -32,6 +32,18 @@ Em desenvolvimento e teste, o app conecta em `localhost` com o usuário `postgre
 | `DATABASE_USERNAME` | `postgres`  |
 | `DATABASE_PASSWORD` | (vazio)     |
 
+## Autenticação
+
+Usa o gerador nativo do Rails 8 (`bin/rails generate authentication`), sem Devise:
+
+- Senhas guardadas com bcrypt (`has_secure_password`), mínimo de 8 caracteres
+- Login cria um registro em `sessions` e um cookie assinado com o id dele; logout apaga os dois
+- Todas as páginas exigem login por padrão; as públicas usam `allow_unauthenticated_access`
+- Cadastro (`RegistrationsController`) e recuperação de senha por e-mail
+- Limite de 10 tentativas a cada 3 minutos no login, no cadastro e na recuperação de senha
+
+Em desenvolvimento, o e-mail de recuperação de senha ainda não é entregue (não há servidor SMTP configurado).
+
 ## Como testar
 
 Os testes usam [RSpec](https://rspec.info/) e [FactoryBot](https://github.com/thoughtbot/factory_bot_rails):
@@ -47,4 +59,5 @@ O CI (GitHub Actions) roda a mesma suíte contra um PostgreSQL 17, além de Rubo
 
 - [x] Passo 1: esqueleto e página inicial
 - [x] Passo 2: CI com RSpec
-- [ ] Passos 3 a 9: veja o roteiro
+- [x] Passo 3: login, cadastro e logout
+- [ ] Passos 4 a 9: veja o roteiro

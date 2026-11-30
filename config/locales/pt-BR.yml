@@ -1,0 +1,14 @@
+# Names of our models and attributes, used in validation messages and form labels.
+# Generic messages ("não pode ficar em branco") come from the rails-i18n gem.
+pt-BR:
+  activerecord:
+    models:
+      user:
+        one: Usuário
+        other: Usuários
+    attributes:
+      user:
+        name: Nome
+        email_address: E-mail
+        password: Senha
+        password_confirmation: Confirmação da senha
