@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_182038) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_190424) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "objectives", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description"
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.string "status", default: "draft", null: false
+    t.bigint "owner_id", null: false
+    t.bigint "team_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_objectives_on_owner_id"
+    t.index ["team_id"], name: "index_objectives_on_team_id"
+    t.check_constraint "ends_on >= starts_on", name: "objectives_period_order"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -42,6 +57,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_182038) do
     t.index ["team_id"], name: "index_users_on_team_id"
   end
 
+  add_foreign_key "objectives", "teams"
+  add_foreign_key "objectives", "users", column: "owner_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "users", "teams"
 end

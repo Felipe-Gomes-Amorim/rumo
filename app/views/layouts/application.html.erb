@@ -28,6 +28,7 @@
       <%= link_to "Rumo", root_path, class: "brand" %>
       <nav>
         <% if authenticated? %>
+          <%= link_to "Objetivos", objectives_path %>
           <span>Olá, <%= Current.user.name %></span>
           <span class="muted"><%= Current.user.human_role %> · <%= Current.user.team&.name || "sem time" %></span>
           <%= button_to "Sair", session_path, method: :delete, class: "link-button" %>

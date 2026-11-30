@@ -3,6 +3,9 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   # Optional: a user who just signed up has no team until an admin assigns one.
   belongs_to :team, optional: true
+  # foreign_key: objectives point to their owner through owner_id, not user_id.
+  has_many :owned_objectives, class_name: "Objective", foreign_key: :owner_id,
+                              inverse_of: :owner, dependent: :restrict_with_error
 
   # Stored as strings ("admin"...) so the database is readable and reordering is safe.
   # validate: true turns an unknown role into a validation error instead of an ArgumentError.

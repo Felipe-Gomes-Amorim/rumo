@@ -23,4 +23,23 @@ team = Team.find_or_create_by!(name: "Produto")
   end
 end
 
-puts "Seeds: #{Team.count} time(s), #{User.count} usuário(s)." unless Rails.env.test?
+# Example objectives: one from the manager (active) and one from a member (draft).
+quarter_start = Date.current.beginning_of_quarter
+quarter_end = Date.current.end_of_quarter
+
+[
+  { title: "Lançar a primeira versão do app", owner: "gestor@example.com", status: :active,
+    description: "Colocar o app no ar para o time usar no dia a dia." },
+  { title: "Melhorar a cobertura de testes", owner: "marina@example.com", status: :draft,
+    description: "Cobrir os fluxos principais com specs." }
+].each do |attributes|
+  team.objectives.find_or_create_by!(title: attributes[:title]) do |objective|
+    objective.owner = User.find_by!(email_address: attributes[:owner])
+    objective.status = attributes[:status]
+    objective.description = attributes[:description]
+    objective.starts_on = quarter_start
+    objective.ends_on = quarter_end
+  end
+end
+
+puts "Seeds: #{Team.count} time(s), #{User.count} usuário(s), #{Objective.count} objetivo(s)." unless Rails.env.test?

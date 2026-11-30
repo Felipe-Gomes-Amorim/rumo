@@ -9,6 +9,15 @@ pt-BR:
       team:
         one: Time
         other: Times
+      objective:
+        one: Objetivo
+        other: Objetivos
+    errors:
+      models:
+        objective:
+          attributes:
+            ends_on:
+              before_start: deve ser igual ou posterior à data de início
     attributes:
       user:
         name: Nome
@@ -25,3 +34,15 @@ pt-BR:
       team:
         name: Nome
         users: Usuários
+      objective:
+        title: Título
+        description: Descrição
+        starts_on: Início
+        ends_on: Fim
+        status: Status
+        owner: Responsável
+        team: Time
+      objective/status:
+        draft: Rascunho
+        active: Ativo
+        done: Concluído

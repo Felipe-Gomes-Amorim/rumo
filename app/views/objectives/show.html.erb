@@ -1,0 +1,20 @@
+<% content_for :title, "#{@objective.title} — Rumo" %>
+
+<h1><%= @objective.title %></h1>
+
+<p>
+  <span class="badge badge-<%= @objective.status %>"><%= @objective.human_status %></span>
+  <span class="muted">
+    <%= objective_period(@objective) %> · Responsável: <%= @objective.owner.name %>
+  </span>
+</p>
+
+<%# simple_format turns line breaks into paragraphs and escapes the text, so it is safe for user input. %>
+<%= simple_format(@objective.description) if @objective.description.present? %>
+
+<p class="actions">
+  <%= link_to "Editar", edit_objective_path(@objective) %>
+  <%= button_to "Apagar", objective_path(@objective), method: :delete, class: "link-button danger",
+                form: { data: { turbo_confirm: "Apagar este objetivo?" } } %>
+  <%= link_to "Voltar", objectives_path %>
+</p>
